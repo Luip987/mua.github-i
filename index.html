@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  font-family:'Georgia', serif;
+  background:black;
+  position:relative;
+}
+
+/* BOTÓN INICIAL */
+.boton{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%, -50%);
+  padding:12px 25px;
+  border:none;
+  border-radius:30px;
+  background:#ffd700;
+  cursor:pointer;
+  z-index:50;
+  font-size:1rem;
+  color:black;
+  font-weight:bold;
+  box-shadow:0 0 8px #fff;
+}
+
+/* TEXTO CENTRAL */
+.texto{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%, -50%);
+  color:#ffd700;
+  font-size:1.3rem;
+  z-index:40;
+  opacity:0;
+  transition:0.6s;
+  text-shadow:0 0 8px #ffeb3b;
+  width:90%;
+  max-width:400px;
+  height:70%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:10px;
+  line-height:1.4;
+  overflow:hidden;
+}
+
+/* GIRASOL GIGANTE INICIAL */
+.sunflower{
+  position:absolute;
+  left:50%;
+  top:65%;
+  width:70vw;
+  max-width:400px;
+  height:70vw;
+  max-height:400px;
+  transform:translate(-50%, -50%);
+  z-index:30;
+}
+
+.center{
+  position:absolute;
+  width:60%;
+  max-width:300px;
+  height:60%;
+  max-height:300px;
+  background:#111;
+  border-radius:50%;
+  top:38%;
+  left:50%;
+  transform:translate(-50%, -50%);
+  overflow:hidden;
+}
+
+/* ESTRELLAS DE FONDO */
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  background:white;
+  border-radius:50%;
+  opacity:0.8;
+  animation:twinkle linear infinite;
+}
+
+@keyframes twinkle{
+  0%,100%{opacity:0.2;}
+  50%{opacity:1;}
+}
+
+/* PÉTALOS DEL GIRASOL */
+.petal{
+  position:absolute;
+  width:6vw;
+  max-width:40px;
+  height:15vw;
+  max-height:100px;
+  background:linear-gradient(#ffd700,#ff9900);
+  border-radius:50%;
+  top:80%;
+  left:50%;
+  transform-origin:center -15vw;
+  transition:1s;
+}
+
+.petal.out{
+  transform:translate(-50%, -50%) scale(0) rotate(720deg);
+  opacity:0;
+}
+
+/* LLUVIA DE GIRASOLES */
+.fall{
+  position:absolute;
+  top:-50px;
+  font-size:4vw;
+  animation:caer linear forwards;
+}
+
+@keyframes caer{
+  to{
+    transform:translateY(100vh);
+    opacity:0;
+  }
+}
+
+/* ANIMACIONES FINALES */
+.fallingHeart, .fallingSunflower, .fallingPetalFinal{
+  position:absolute;
+  top:-50px;
+  z-index:20;
+  opacity:0.8;
+  transform-origin:center -20px;
+}
+
+.fallingPetalFinal{
+  width:3vw;
+  max-width:14px;
+  height:7vw;
+  max-height:35px;
+  background: radial-gradient(circle, #ffd700 30%, #ff9900 70%);
+  border-radius:50%;
+  animation:caerPetaloFinal linear forwards;
+}
+
+.fallingHeart{
+  font-size:5vw;
+  max-font-size:24px;
+  text-shadow:0 0 8px #ff6699,0 0 16px #ff99cc;
+  animation:flotarFinal linear forwards;
+}
+
+.fallingSunflower{
+  font-size:5vw;
+  max-font-size:28px;
+  animation:flotarFinal linear forwards;
+}
+
+@keyframes caerPetaloFinal{
+  to{
+    transform: translateY(110vh) rotate(360deg);
+    opacity:0;
+  }
+}
+
+@keyframes flotarFinal{
+  0% { transform: translateY(0) rotate(0deg);}
+  25% { transform: translateY(25vh) rotate(90deg);}
+  50% { transform: translateY(50vh) rotate(180deg);}
+  75% { transform: translateY(75vh) rotate(270deg);}
+  100% { transform: translateY(110vh) rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<button class="boton" onclick="iniciar()">Presiona 💛</button>
+
+<div class="sunflower" id="sunflower">
+  <div class="center" id="centerGiant"></div>
+</div>
+
+<div class="texto" id="mensaje"></div>
+
+<!-- MÚSICA DE FONDO -->
+<audio id="musica" loop>
+  <source src="TU_URL_DE_M.mp3" type="audio/mpeg">
+  Tu navegador no soporta audio HTML5.
+</audio>
+
+<script>
+const sunflower = document.getElementById("sunflower");
+const centerGiant = document.getElementById("centerGiant");
+const mensaje = document.getElementById("mensaje");
+const ancho = window.innerWidth;
+const alto = window.innerHeight;
+const musica = document.getElementById("musica");
+
+// Crear estrellas en el fondo
+for(let i=0;i<300;i++){
+  const star = document.createElement("div");
+  star.className = "star";
+  star.style.top = Math.random()*alto + "px";
+  star.style.left = Math.random()*ancho + "px";
+  star.style.width = (1+Math.random()*3)+"px";
+  star.style.height = star.style.width;
+  star.style.animationDuration = (1+Math.random()*3)+"s";
+  document.body.appendChild(star);
+}
+
+// Girasol inicial
+for(let i=0;i<60;i++){
+  const p = document.createElement("div");
+  p.className = "petal";
+  p.style.transform = `translate(-50%, -50%) rotate(${i*6}deg)`;
+  sunflower.appendChild(p);
+}
+
+// Mensajes románticos y poéticos
+const fase1 = [
+  "HIII AMORSH, solo pasaba a decirte que :3 🌷",
+  "Amarte es descubrir que el tiempo se curva, que cada instante juntos se vuelve infinito, y que el universo entero existe solo para nosotros 💛",
+  "Tus ojos son constelaciones que iluminan los rincones más profundos de mi alma, revelando secretos que nunca supe que tenía 🌌✨"
+];
+
+const fase2 = [
+  "Cada suspiro que compartimos escribe un verso eterno, que ni los siglos podrían borrar; en ti encuentro la poesía viva de la existencia 🌻",
+  "Cada latido que compartimos crea un universo que danza solo para nosotros, y en tu risa descubro la melodía de mi corazón 🌹",
+  "Eres la esencia de mis días, la luz que guía mi camino, la poesía que da sentido a cada paso que doy 🌺💛"
+];
+
+// Función de inicio
+function iniciar(){
+  document.querySelector(".boton").style.display = "none";
+  musica.play();
+
+  document.querySelectorAll(".petal").forEach((p,i)=>{
+    setTimeout(()=>p.classList.add("out"), i*20);
+  });
+
+  setTimeout(()=>{
+    mensaje.style.opacity = 1;
+    lluvia(); 
+    mostrarFase1();
+  },1000);
+}
+
+// Lluvia de girasoles
+function lluvia(){
+  setInterval(()=>{
+    const f = document.createElement("div");
+    f.className = "fallingSunflower";
+    f.textContent = "🌻";
+    f.style.left = Math.random()*100 + "vw";
+    f.style.fontSize = (8 + Math.random()*10) + "vw";
+    f.style.animationDuration = (4 + Math.random()*3) + "s";
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),7000);
+  },120);
+}
+
+// Fase 1
+function mostrarFase1(){
+  let i = 0;
+  const int = setInterval(()=>{
+    mensaje.style.opacity = 0;
+    setTimeout(()=>{
+      if(i < fase1.length){
+        mensaje.textContent = fase1[i++];
+        mensaje.style.opacity = 1;
+      }else{
+        clearInterval(int);
+        mostrarFase2();
+      }
+    },500);
+  },7000);
+}
+
+// Fase 2
+function mostrarFase2(){
+  let i = 0;
+  const int = setInterval(()=>{
+    mensaje.style.opacity = 0;
+    setTimeout(()=>{
+      if(i < fase2.length){
+        mensaje.textContent = fase2[i++];
+        mensaje.style.opacity = 1;
+      }else{
+        clearInterval(int);
+        final();
+      }
+    },500);
+  },7000);
+}
+
+// Final con corazones y girasoles
+function final(){
+  mensaje.style.opacity = 0;
+  centerGiant.style.display = "none";
+
+  setInterval(()=>{
+    const p = document.createElement("div");
+    p.className = "fallingPetalFinal";
+    p.style.left = Math.random()*ancho + "px";
+    p.style.animationDuration = (4 + Math.random()*3) + "s";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),7000);
+  },120);
+
+  setInterval(()=>{
+    const h = document.createElement("div");
+    h.className = "fallingHeart";
+    h.textContent = "❤️";
+    h.style.left = Math.random()*ancho + "px";
+    h.style.fontSize = (5 + Math.random()*5) + "vw";
+    h.style.animationDuration = (4 + Math.random()*3) + "s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),8000);
+  },200);
+
+  setInterval(()=>{
+    const f = document.createElement("div");
+    f.className = "fallingSunflower";
+    f.textContent = "🌻";
+    f.style.left = Math.random()*ancho + "px";
+    f.style.fontSize = (5 + Math.random()*8) + "vw";
+    f.style.animationDuration = (4 + Math.random()*3) + "s";
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),8000);
+  },180);
+
+  setTimeout(()=>{
+    mensaje.textContent = "Todo esto y más, solo para ti 💛🌻❤️✨";
+    mensaje.style.opacity = 1;
+  },1000);
+}
+</script>
+
+</body>
+</html>
